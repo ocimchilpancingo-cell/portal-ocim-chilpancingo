@@ -1,0 +1,33 @@
+:root {
+  --guinda: #6E1437; --guinda-dark: #4B0B24; --dorado: #B58429; --dorado-light: #F9F1DF;
+  --jade: #0F6A56; --azul: #1A4B7C; --ink: #1E1E24; --muted: #5B5B66; --paper: #F4F1EE; --line: #DFD8D2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background-color: var(--paper); color: var(--ink); font: 15px/1.55 'Segoe UI', Inter, Arial, sans-serif; }
+header.ocim-header {
+  background: rgba(255, 255, 255, 0.97); border-top: 6px solid var(--guinda); border-bottom: 3px solid var(--dorado);
+  padding: 14px max(18px, calc((100% - 1220px) / 2)); display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+.ocim-nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ocim-nav a, .ocim-nav button {
+  background: var(--guinda); color: #fff; padding: 8px 13px; border-radius: 8px; font-weight: 700;
+  font-size: 13px; text-decoration: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+main.ocim-main { max-width: 1220px; margin: 22px auto; padding: 0 18px 48px; }
+.card { background: rgba(255, 255, 255, 0.97); border: 1.5px solid var(--line); border-radius: 16px; padding: 22px; margin: 18px 0; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04); }
+.btn {
+  background: var(--guinda); color: #fff; border: 0; border-bottom: 2px solid var(--dorado); padding: 9px 15px;
+  border-radius: 8px; font-weight: 700; font-size: 13.5px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn.jade { background: var(--jade); } .btn.azul { background: var(--azul); } .btn.gold { background: var(--dorado); }
+.btn.danger { background: #9E2424; } .btn.sm { padding: 5px 9px; font-size: 12px; } .btn:disabled { opacity: 0.6; cursor: wait; }
+input:not([type='checkbox']):not([type='radio']), select, textarea { width: 100%; padding: 9px 11px; border: 1.5px solid #CFC9CF; border-radius: 8px; font: inherit; }
+label { display: block; font-weight: 700; font-size: 13px; margin: 8px 0 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+th { background: #F7F2EE; color: var(--guinda); }
+@media (max-width: 740px) { .grid2 { grid-template-columns: 1fr; } }
+@media print { .no-print, header.ocim-header { display: none !important; } body { background: #fff !important; background-image: none !important; } }
