@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HeaderInstitucional from '@/components/HeaderInstitucional';
-import RelojCalendarioOcim from '@/components/RelojCalendarioOcim';
 
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
@@ -19,6 +18,7 @@ export default function AdminPage() {
   const [certForm, setCertForm] = useState<any>({ cursante: '', curso: '', horas: 20, fechaTexto: 'Chilpancingo de los Bravo, Guerrero · 2026', firmante1Nombre: '', firmante1Cargo: '', firmante2Nombre: '', firmante2Cargo: '' });
   const [orgForm, setOrgForm] = useState<any>({ id: '', nivel: 2, orden: 1, area: '', puesto: '', titular: '', funciones: '' });
   const [pbrForm, setPbrForm] = useState<any>({ id: '', anio: 2026, programa: '', componente: '', indicador: '', unidad: 'Porcentaje', metaProgramada: 100, avanceAlcanzado: 75, estatus: 'En proceso' });
+  const [personalForm, setPersonalForm] = useState<any>({ numEmpleado: '', nombre: '', puesto: '', correo: '', activo: true });
 
   async function loadDashboard() {
     const res = await fetch('/api/admin/dashboard');
@@ -94,7 +94,17 @@ export default function AdminPage() {
           <div>
             {statusMsg && <div style={{ background: '#F9F1DF', border: '1.5px solid #B58429', padding: 12, borderRadius: 10, fontWeight: 700, marginBottom: 12 }}>{statusMsg}</div>}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-              {[['tabSolicitudes', '🛡️ Quejas y Mensajes'], ['tabCursos', '🎓 Cursos'], ['tabDocs', '📚 Documentos'], ['tabConstancias', '🏅 Constancias'], ['tabOrganigrama', '🏛️ Organigrama'], ['tabUmed', '📊 UMED'], ['tabBranding', '🖼️ Logos/Firmas'], ['tabConfig', '📜 Bitácora']].map(([id, label]) => (
+              {[
+                ['tabSolicitudes', '🛡️ Quejas y Mensajes'],
+                ['tabCursos', '🎓 Cursos'],
+                ['tabPersonalOcim', '👥 Personal OCIM'],
+                ['tabDocs', '📚 Documentos'],
+                ['tabConstancias', '🏅 Constancias'],
+                ['tabOrganigrama', '🏛️ Organigrama'],
+                ['tabUmed', '📊 UMED'],
+                ['tabBranding', '🖼️ Logos/Firmas'],
+                ['tabConfig', '📜 Bitácora']
+              ].map(([id, label]) => (
                 <button key={id} type="button" onClick={() => setTab(id)} style={{ background: tab === id ? 'var(--guinda)' : '#EFE9E4', color: tab === id ? '#fff' : '#4B0B24', border: 0, padding: '9px 13px', borderRadius: 9, fontWeight: 700, cursor: 'pointer' }}>{label}</button>
               ))}
             </div>
@@ -137,6 +147,38 @@ export default function AdminPage() {
                 <table>
                   <thead><tr><th>Título</th><th>Institución</th><th>Enlace</th><th>Acción</th></tr></thead>
                   <tbody>{(dash?.courses || []).map((c: any) => <tr key={c.id}><td>{c.title}</td><td>{c.provider}</td><td><a href={c.url} target="_blank" rel="noopener noreferrer">Abrir</a></td><td><button type="button" className="btn gold sm" onClick={() => setCursoForm(c)}>Editar</button> <button type="button" className="btn danger sm" onClick={() => runAdminAction('deleteCourse', { id: c.id })}>Eliminar</button></td></tr>)}</tbody>
+                </table>
+              </div>
+            )}
+
+            {tab === 'tabPersonalOcim' && (
+              <div className="card">
+                <h3 style={{ marginTop: 0 }}>👥 Padrón Oficial de Personal OCIM (Acceso a cursos de IA)</h3>
+                <div className="grid2">
+                  <div><label>Número de Empleado *</label><input value={personalForm.numEmpleado} onChange={(e) => setPersonalForm({ ...personalForm, numEmpleado: e.target.value.toUpperCase() })} placeholder="Ej. OCIM-001" /></div>
+                  <div><label>Nombre Completo *</label><input value={personalForm.nombre} onChange={(e) => setPersonalForm({ ...personalForm, nombre: e.target.value })} placeholder="Nombre y apellidos" /></div>
+                  <div><label>Puesto</label><input value={personalForm.puesto} onChange={(e) => setPersonalForm({ ...personalForm, puesto: e.target.value })} placeholder="Ej. Auditor(a) / Auxiliar" /></div>
+                  <div><label>Correo (opcional)</label><input type="email" value={personalForm.correo} onChange={(e) => setPersonalForm({ ...personalForm, correo: e.target.value.toLowerCase() })} placeholder="correo@dominio.gob.mx" /></div>
+                </div>
+                <button type="button" className="btn jade" style={{ marginTop: 10 }} onClick={() => runAdminAction('savePersonalOcim', personalForm, () => setPersonalForm({ numEmpleado: '', nombre: '', puesto: '', correo: '', activo: true }))}>
+                  💾 Agregar / Actualizar en Padrón
+                </button>
+                <table style={{ marginTop: 16 }}>
+                  <thead><tr><th>No. Empleado</th><th>Nombre</th><th>Puesto</th><th>Correo</th><th>Acción</th></tr></thead>
+                  <tbody>
+                    {(dash?.personalOcim || []).map((p: any) => (
+                      <tr key={p.id}>
+                        <td><strong>{p.numEmpleado}</strong></td>
+                        <td>{p.nombre}</td>
+                        <td>{p.puesto}</td>
+                        <td>{p.correo}</td>
+                        <td>
+                          <button type="button" className="btn gold sm" onClick={() => setPersonalForm(p)}>Editar</button>{' '}
+                          <button type="button" className="btn danger sm" onClick={() => runAdminAction('deletePersonalOcim', { id: p.id })}>Eliminar</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
                 </table>
               </div>
             )}
