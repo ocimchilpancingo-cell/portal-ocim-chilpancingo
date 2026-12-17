@@ -28,6 +28,31 @@ function normalizarTextoEspanol(val: string): string {
   }).join(' ');
 }
 
+const DEPENDENCIAS_AYUNTAMIENTO = [
+  'Presidencia Municipal',
+  'Secretaría General del Ayuntamiento',
+  'Secretaría de Finanzas y Administración',
+  'Secretaría de Obras Públicas y Ordenamiento Territorial',
+  'Secretaría de Seguridad y Protección Ciudadana',
+  'Secretaría de Desarrollo Económico, Comercio y Fomento Turístico',
+  'Secretaría de Salud Municipal',
+  'Secretaría de Desarrollo Urbano, Recursos Naturales y Ecología',
+  'Secretaría de Planeación y Presupuesto',
+  'Secretaría de Servicios Públicos Municipales',
+  'Secretaría de Bienestar Social',
+  'Secretaría de la Mujer',
+  'Dirección de Cultura y Artes',
+  'Dirección de Gobernación',
+  'Dirección de Asuntos Jurídicos',
+  'Dirección de Recursos Humanos',
+  'Dirección de Adquisiciones',
+  'Dirección de Sistemas y Tecnologías de la Información',
+  'Dirección de Comunicación Social',
+  'Unidad de Transparencia',
+  'Órgano de Control Interno Municipal (OCIM)',
+  'Otra dependencia o dirección'
+];
+
 export default function ModuloPage() {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -237,7 +262,25 @@ export default function ModuloPage() {
               <div><label>Número de Empleado *</label><input value={regNumEmp} onChange={(e) => setRegNumEmp(e.target.value.toUpperCase())} /></div>
               <div><label>Correo (opcional)</label><input type="email" value={regCorreo} onChange={(e) => setRegCorreo(e.target.value.toLowerCase())} /></div>
             </div>
-            <label>Dependencia *</label><input value={regDep} onChange={(e) => setRegDep(e.target.value)} onBlur={() => setRegDep(normalizarTextoEspanol(regDep))} />
+            <label>Secretaría o Dirección *</label>
+{regTipoAcceso === 'ocim' ? (
+  <input
+    value="Órgano de Control Interno Municipal (OCIM)"
+    readOnly
+    style={{ background: '#F4F1EE', color: '#4B0B24', fontWeight: 700 }}
+  />
+) : (
+  <select
+    value={regDep}
+    onChange={(e) => setRegDep(e.target.value)}
+    style={{ width: '100%' }}
+  >
+    <option value="">— Selecciona tu Secretaría o Dirección —</option>
+    {DEPENDENCIAS_AYUNTAMIENTO.map((dep) => (
+      <option key={dep} value={dep}>{dep}</option>
+    ))}
+  </select>
+)}
             <label>Cargo *</label><input value={regCargo} onChange={(e) => setRegCargo(e.target.value)} onBlur={() => setRegCargo(normalizarTextoEspanol(regCargo))} />
             <div style={{ marginTop: 10 }}>
               <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="radio" checked={regTipoAcceso === 'ayuntamiento'} onChange={() => setRegTipoAcceso('ayuntamiento')} style={{ width: 'auto' }} /> Trabajador(a) del H. Ayuntamiento en general</label>
