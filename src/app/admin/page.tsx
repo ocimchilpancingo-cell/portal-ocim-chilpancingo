@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HeaderInstitucional from '@/components/HeaderInstitucional';
+import RelojCalendarioOcim from '@/components/RelojCalendarioOcim';
 
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);

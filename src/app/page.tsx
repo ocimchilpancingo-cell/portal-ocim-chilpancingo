@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import HeaderInstitucional, { BrandingData } from '@/components/HeaderInstitucional';
 import ModalContacto from '@/components/ModalContacto';
+import RelojCalendarioOcim from '@/components/RelojCalendarioOcim';
 
 export default function HomePage() {
   const [brand, setBrand] = useState<BrandingData | null>(null);
@@ -31,6 +32,10 @@ export default function HomePage() {
           </div>
 
           <div style={{ background: 'rgba(255,255,255,.12)', border: '1.5px solid rgba(255,255,255,.28)', borderRadius: 16, padding: 16, textAlign: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+              <RelojCalendarioOcim />
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div style={{ background: '#fff', borderRadius: 14, padding: '14px 10px', borderBottom: '4px solid #B58429', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 130 }}>
                 {brand?.logoAytoUrl && <img src={brand.logoAytoUrl} alt="Chilpancingo" style={{ maxHeight: 78, maxWidth: '100%', objectFit: 'contain', marginBottom: 6 }} />}
