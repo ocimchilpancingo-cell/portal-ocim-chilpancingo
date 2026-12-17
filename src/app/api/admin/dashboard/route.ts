@@ -10,7 +10,20 @@ export async function GET() {
     const s = await requireStaff();
     const sb = getSupabaseAdmin();
 
-    const [filesRes, coursesRes, enrollRes, certsRes, pbrRes, usersRes, logsRes, reqRes, contactRes, orgRes, cfgRes] = await Promise.all([
+    const [
+      filesRes,
+      coursesRes,
+      enrollRes,
+      certsRes,
+      pbrRes,
+      usersRes,
+      logsRes,
+      reqRes,
+      contactRes,
+      orgRes,
+      cfgRes,
+      personalRes
+    ] = await Promise.all([
       sb.from('archivos').select('*').order('fecha_subida', { ascending: false }).limit(80),
       sb.from('cursos').select('*').order('fecha_alta', { ascending: true }),
       sb.from('inscripciones_cursos').select('*').order('fecha_hora', { ascending: false }).limit(100),
@@ -21,7 +34,8 @@ export async function GET() {
       sb.from('solicitudes_ocim').select('*').order('fecha_recepcion', { ascending: false }).limit(100),
       sb.from('mensajes_contacto').select('*').order('created_at', { ascending: false }).limit(100),
       sb.from('organigrama').select('*').order('nivel', { ascending: true }).order('orden', { ascending: true }),
-      sb.from('configuracion_portal').select('clave, valor')
+      sb.from('configuracion_portal').select('clave, valor'),
+      sb.from('personal_ocim').select('*').order('nombre_completo', { ascending: true })
     ]);
 
     const cfgMap: Record<string, string> = {};
@@ -37,6 +51,7 @@ export async function GET() {
       requests: (reqRes.data || []).map((r) => ({ folio: r.folio, fecha: formatMxDate(r.fecha_recepcion), tipo: r.tipo, fechaHechos: r.fecha_hechos, area: r.area, lugar: r.lugar, descripcion: r.descripcion, evidencia: r.evidencia, estatus: r.estatus, responsable: r.responsable, notasInternas: r.notas_internas })),
       contacts: (contactRes.data || []).map((r) => ({ folio: r.folio, fecha: r.fecha_hora_completa, nombre: r.remitente_nombre, correo: r.remitente_correo, telefono: r.telefono, asunto: r.asunto, mensaje: r.mensaje, estatus: r.estatus })),
       orgNodes: (orgRes.data || []).map((r) => ({ id: r.id, nivel: r.nivel, orden: r.orden, area: r.area, puesto: r.puesto, titular: r.titular, funciones: r.funciones, color: r.color_fondo, textColor: r.color_texto })),
+      personalOcim: (personalRes.data || []).map((r) => ({ id: r.id, numEmpleado: r.num_empleado, nombre: r.nombre_completo, puesto: r.puesto || '', correo: r.correo || '', activo: Boolean(r.activo) })),
       branding: { bgPalacioUrl: cfgMap.OCIM_BG_PALACIO_URL || '', logoAytoUrl: cfgMap.OCIM_LOGO_AYTO_URL || '', logoOcimUrl: cfgMap.OCIM_LOGO_OCIM_URL || '' },
       certConfig: {
         firmante1Nombre: cfgMap.OCIM_FIRM1_NOMBRE || 'Lic. Juan Manuel Olea Salmerón',

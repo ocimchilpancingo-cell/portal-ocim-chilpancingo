@@ -163,6 +163,33 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, url: pub.publicUrl, message: '✓ Imagen guardada y aplicada.' });
     }
 
+    if (action === 'savePersonalOcim') {
+      const s = await requireAdmin();
+      const numEmpleado = cleanText(payload.numEmpleado, 40).toUpperCase();
+      const nombre = toTitleCasePerson(payload.nombre);
+      if (numEmpleado.length < 2 || nombre.length < 4) {
+        return NextResponse.json({ error: 'Captura el número de empleado y el nombre completo.' }, { status: 400 });
+      }
+      const record = {
+        num_empleado: numEmpleado,
+        nombre_completo: nombre,
+        puesto: cleanText(payload.puesto, 160),
+        correo: cleanText(payload.correo || '', 160).toLowerCase(),
+        activo: payload.activo !== false
+      };
+      const { error } = await sb.from('personal_ocim').upsert(record, { onConflict: 'num_empleado' });
+      if (error) throw new Error(error.message);
+      await logAudit(s.correo, 'Guardar personal OCIM', 'Capacitacion', numEmpleado, nombre);
+      return NextResponse.json({ ok: true, message: `✓ ${nombre} (${numEmpleado}) actualizado en el padrón OCIM.` });
+    }
+
+    if (action === 'deletePersonalOcim') {
+      const s = await requireAdmin();
+      await sb.from('personal_ocim').delete().eq('id', payload.id);
+      await logAudit(s.correo, 'Eliminar personal OCIM', 'Capacitacion', String(payload.id), 'Baja del padrón');
+      return NextResponse.json({ ok: true, message: 'Integrante eliminado del padrón OCIM.' });
+    }
+
     return NextResponse.json({ error: 'Acción no reconocida.' }, { status: 400 });
   } catch (err: unknown) {
     return NextResponse.json({ error: err instanceof Error ? err.message : 'Error interno' }, { status: 500 });
